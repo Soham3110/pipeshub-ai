@@ -583,7 +583,7 @@ class TestConfluenceStream:
         pipeshub_client: PipeshubClient,
         graph_provider: GraphProviderProtocol,
     ) -> None:
-        """TC-CF-052: Stream page HTML content."""
+        """TC-CF-052: Stream page content (blocks format)."""
         connector_id = confluence_connector["connector_id"]
         space_key = confluence_connector["space_key"]
         page_id = confluence_connector.get("test_page_id")
@@ -615,11 +615,12 @@ class TestConfluenceStream:
         # Read some content
         content_chunk = next(response.iter_content(chunk_size=1024))
         assert len(content_chunk) > 0, "Should have received content"
-        assert b"<" in content_chunk or b"html" in content_chunk.lower(), (
-            "Content should be HTML"
+        # Content is now in HTML format
+        assert b"<" in content_chunk or b"<!DOCTYPE" in content_chunk.upper(), (
+            "Content should be HTML format"
         )
         
-        logger.info("✅ TC-CF-052: Page HTML streamed successfully")
+        logger.info("✅ TC-CF-052: Page content streamed successfully (HTML format)")
 
 
 @pytest.mark.integration

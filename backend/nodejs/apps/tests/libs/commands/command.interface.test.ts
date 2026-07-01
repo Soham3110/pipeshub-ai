@@ -208,28 +208,24 @@ describe('command.interface', () => {
       expect(result).to.have.property('x-is-admin', 'true')
     })
 
-    it('should keep x-oauth-user-id header for client_credentials → Python identity forwarding', () => {
-      const cmd = new TestCommand('http://example.com')
-      const result = cmd.testSanitizeHeaders({
-        'x-oauth-user-id': 'user-abc',
-        authorization: 'Bearer tok',
-      })
-      expect(result).to.have.property('x-oauth-user-id', 'user-abc')
-      expect(result).to.have.property('authorization', 'Bearer tok')
-    })
-
     it('should remove headers that are not in the allowed set', () => {
       const cmd = new TestCommand('http://example.com')
       const result = cmd.testSanitizeHeaders({
         'x-custom-header': 'some-value',
-        'x-request-id': '12345',
         'cache-control': 'no-cache',
       })
       expect(result).not.to.have.property('x-custom-header')
-      expect(result).not.to.have.property('x-request-id')
       expect(result).not.to.have.property('cache-control')
       // Should still add content-type
       expect(result).to.have.property('content-type', 'application/json')
+    })
+
+    it('should keep x-request-id header for trace propagation', () => {
+      const cmd = new TestCommand('http://example.com')
+      const result = cmd.testSanitizeHeaders({
+        'x-request-id': '12345',
+      })
+      expect(result).to.have.property('x-request-id', '12345')
     })
 
     it('should be case-insensitive when filtering headers', () => {

@@ -8,10 +8,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from bs4 import BeautifulSoup
 
-from app.config.constants.arangodb import Connectors, MimeTypes, OriginTypes, ProgressStatus
+from app.config.constants.arangodb import Connectors, FILE_MIME_TYPES, MimeTypes, OriginTypes, ProgressStatus
 from app.connectors.sources.web.connector import (
     DOCUMENT_MIME_TYPES,
-    FILE_MIME_TYPES,
     IMAGE_MIME_TYPES,
     MAX_RETRIES,
     RETRYABLE_STATUS_CODES,
@@ -51,6 +50,8 @@ def _make_connector():
         scope="personal",
         created_by="test-user-id",
     )
+    connector.record_sync_point.read_sync_point = AsyncMock(return_value={})
+    connector.record_sync_point.update_sync_point = AsyncMock(return_value={})
     return connector
 
 
